@@ -270,7 +270,28 @@ const CONFIG = {
   marcPhone: "",
   // Joelle's departure day for Florida, "YYYY-MM-DD". Leave empty to hide the countdown.
   departureDate: "2026-12-27",
+  // Formspree form that emails you her answer (and her date choices).
+  formspreeUrl: "https://formspree.io/f/xqpbdabp",
 };
+
+/* Quietly sends an update to Formspree. Never blocks or shows anything to her. */
+function notify(subject, fields) {
+  if (!CONFIG.formspreeUrl) return;
+  const data = {
+    _subject: subject,
+    ...fields,
+    when: new Date().toLocaleString("en-US", { dateStyle: "full", timeStyle: "short" }),
+    device: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? "Phone" : "Computer",
+  };
+  try {
+    fetch(CONFIG.formspreeUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(data),
+      keepalive: true,
+    }).catch(() => {});
+  } catch (e) {}
+}
 
 /* ---------- Little teasing lines when she tries "No" ---------- */
 const TEASES = [
@@ -397,6 +418,10 @@ yesBtn.addEventListener("click", () => {
   document.getElementById("plan").classList.remove("hidden");
   window.scrollTo(0, 0);
   confetti(220);
+  notify("💘 Joelle said YES!", {
+    answer: "YES",
+    no_button_attempts: dodges,
+  });
 });
 
 function buildOptions(containerId, items, key) {
@@ -476,6 +501,12 @@ document.getElementById("getPass").addEventListener("click", () => {
   document.getElementById("ticket").classList.remove("hidden");
   window.scrollTo(0, 0);
   confetti(120);
+  notify(`✈️ Joelle picked her date: ${choice.vibe.label}, ${choice.day.long}`, {
+    answer: "YES (date planned)",
+    vibe: `${choice.vibe.emoji} ${choice.vibe.label}`,
+    day: choice.day.long,
+    time: `${choice.time.emoji} ${choice.time.label}`,
+  });
 });
 
 document.getElementById("change").addEventListener("click", () => {
