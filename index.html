@@ -267,6 +267,8 @@
 const CONFIG = {
   // Joelle's departure day for Florida, "YYYY-MM-DD". Leave empty to hide the countdown.
   departureDate: "2026-12-27",
+  // Days not offered, as "month-day" (Dec 24 and 25 = Christmas).
+  skipDays: ["12-24", "12-25"],
   // Formspree form that emails you her answer (and her date choices).
   formspreeUrl: "https://formspree.io/f/xqpbdabp",
 };
@@ -452,6 +454,8 @@ function dayOptions() {
   for (let i = 0; i < (CONFIG.departureDate ? 14 : 5); i++) {
     const d = new Date(today); d.setDate(today.getDate() + i);
     if (last && d > last) break;
+    const md = `${d.getMonth() + 1}-${d.getDate()}`;
+    if (CONFIG.skipDays.includes(md)) continue; // e.g. Christmas Eve / Christmas Day
     const long = d.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
     const label = i === 0 ? "Today" : i === 1 ? "Tomorrow" : d.toLocaleDateString("en-US", { weekday: "short" });
     days.push({ id: d.toISOString().slice(0, 10), label, hint: d.toLocaleDateString("en-US", { month: "short", day: "numeric" }), long });
