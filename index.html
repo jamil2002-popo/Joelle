@@ -254,7 +254,7 @@
 
     <div class="after">
       <button class="btn btn-yes btn-wide" id="send">Send it to Marc 💌</button>
-      <p>Or just screenshot your pass and send it his way 📸</p>
+      <p id="sentNote">One tap and Marc gets your plans 💌</p>
       <button class="link-btn" id="change">Change my plans</button>
     </div>
   </section>
@@ -265,9 +265,6 @@
    SETTINGS — edit these
    ========================================================= */
 const CONFIG = {
-  // Marc's phone number for the "Send it to Marc" button, e.g. "+15145551234".
-  // Leave empty and the phone will ask who to send it to.
-  marcPhone: "",
   // Joelle's departure day for Florida, "YYYY-MM-DD". Leave empty to hide the countdown.
   departureDate: "2026-12-27",
   // Formspree form that emails you her answer (and her date choices).
@@ -501,12 +498,10 @@ document.getElementById("getPass").addEventListener("click", () => {
   document.getElementById("ticket").classList.remove("hidden");
   window.scrollTo(0, 0);
   confetti(120);
-  notify(`✈️ Joelle picked her date: ${choice.vibe.label}, ${choice.day.long}`, {
-    answer: "YES (date planned)",
-    vibe: `${choice.vibe.emoji} ${choice.vibe.label}`,
-    day: choice.day.long,
-    time: `${choice.time.emoji} ${choice.time.label}`,
-  });
+  const send = document.getElementById("send");
+  send.disabled = false;
+  send.textContent = "Send it to Marc 💌";
+  document.getElementById("sentNote").textContent = "One tap and Marc gets your plans 💌";
 });
 
 document.getElementById("change").addEventListener("click", () => {
@@ -516,12 +511,18 @@ document.getElementById("change").addEventListener("click", () => {
 });
 
 document.getElementById("send").addEventListener("click", () => {
-  const msg = `Hey Marc! It's a YES 💘 Boarding pass confirmed: ${choice.vibe.label.toLowerCase()}, ` +
-              `${choice.day.long}, in the ${choice.time.label.toLowerCase()}. Don't be late 😉 – Joelle`;
-  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-                (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  const sep = isIOS ? "&" : "?";
-  window.location.href = `sms:${CONFIG.marcPhone}${sep}body=${encodeURIComponent(msg)}`;
+  const send = document.getElementById("send");
+  if (send.disabled) return;
+  notify(`✈️ Joelle picked her date: ${choice.vibe.label}, ${choice.day.long}`, {
+    answer: "YES (date planned)",
+    vibe: `${choice.vibe.emoji} ${choice.vibe.label}`,
+    day: choice.day.long,
+    time: `${choice.time.emoji} ${choice.time.label}`,
+  });
+  send.disabled = true;
+  send.textContent = "Sent to Marc ✓";
+  document.getElementById("sentNote").textContent = "Done! Marc just got your boarding pass. See you soon 😉";
+  confetti(80);
 });
 
 /* =========================================================
